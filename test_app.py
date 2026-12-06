@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import MagicMock, patch
 
 from app import _debug_mode_enabled, app
 
@@ -171,6 +172,26 @@ class FlaskUITests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
         self.assertEqual(data["status"], "passed")
+
+    def test_api_evaluate_does_not_expose_exception_details(self):
+        engine = MagicMock()
+        engine.evaluate_rule.side_effect = RuntimeError("secret implementation detail")
+        engine.store.close = MagicMock()
+
+        with patch("app.new_engine", return_value=engine):
+            response = self.client.post(
+                "/api/evaluate",
+                data=json.dumps({
+                    "rule_id": "node-rule-approval-required-v2",
+                    "context": {},
+                }),
+                content_type="application/json",
+            )
+
+        self.assertEqual(response.status_code, 400)
+        data = response.get_json()
+        self.assertEqual(data["error"], "unable to evaluate rule")
+        self.assertNotIn("secret implementation detail", response.get_data(as_text=True))
 
 
 if __name__ == "__main__":
