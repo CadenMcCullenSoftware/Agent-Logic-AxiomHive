@@ -1,0 +1,8 @@
+# Optional dependencies for fine-tuning/evaluation/export. Core application
+# dependencies remain in the root requirements.txt.
+torch>=2.2
+transformers>=4.45
+datasets>=2.20
+peft>=0.12
+accelerate>=0.34
+safetensors>=0.4
