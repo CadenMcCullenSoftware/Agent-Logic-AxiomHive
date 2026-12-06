@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 catalog.db
 workspace.db
+axiom-hive-model/
+gguf-export/
+benchmark-results.json
+ml/**/__pycache__/

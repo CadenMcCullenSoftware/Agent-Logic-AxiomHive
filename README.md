@@ -81,6 +81,20 @@ The pre-output review is a deterministic metadata check plus recorded human atte
 
 Workflow execution invokes only the registered local task types; workflow JSON cannot run shell commands. The six correction categories are stored as A–F because this specification does not define category names. The intended integrated sequence remains a design target; the app does not claim a demonstrated end-to-end research workflow.
 
+## Optional model evaluation and local execution
+
+The `ml/` directory contains an isolated Hugging Face workflow for the supplied evidence-aware seed dataset. It includes LoRA or full-parameter fine-tuning, a transparent benchmark evaluator, and GGUF export for llama.cpp or Ollama. These dependencies are intentionally separate from the core application requirements.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r ml/requirements.txt
+python ml/scripts/finetune_axiom_hive.py --dataset ml/data/train.jsonl --use-lora
+python ml/scripts/benchmark_axiom_hive.py --adapter-dir ./axiom-hive-model --dataset ml/data/train.jsonl
+```
+
+The included dataset has two records and is only a pipeline smoke fixture. It is not sufficient for general-purpose fine-tuning, generalization claims, or safety certification. Create a held-out evaluation set and review generated outputs before drawing conclusions. The model remains an assistive tool; consequential decisions require human review.
+
 CLI examples:
 
 ```
