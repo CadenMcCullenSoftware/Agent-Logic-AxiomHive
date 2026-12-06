@@ -1,17 +1,23 @@
 import json
 import tempfile
 import unittest
+import ssl
 from pathlib import Path
 
 from workspace import (
     WorkspaceError,
     WorkspaceStore,
+    create_https_context,
     validate_https_source_url,
     validate_workflow_definition,
 )
 
 
 class SourceUrlValidationTests(unittest.TestCase):
+    def test_https_context_requires_tls_1_2_or_newer(self):
+        context = create_https_context()
+        self.assertGreaterEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+
     def test_accepts_standard_https_url(self):
         host, path, port, query = validate_https_source_url("https://example.org/docs?q=1")
         self.assertEqual((host, path, port, query), ("example.org", "/docs", 443, "q=1"))
