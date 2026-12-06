@@ -231,6 +231,12 @@ def validate_https_source_url(url: str) -> tuple[str, str, int, str]:
     return host_ascii, parsed.path or "/", port, parsed.query
 
 
+def create_https_context() -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
 def retrieve_https_source(url: str) -> tuple[str, str]:
     """Fetch bounded text from a public HTTPS host without following redirects."""
     hostname, path, port, query = validate_https_source_url(url)
@@ -258,7 +264,7 @@ def retrieve_https_source(url: str) -> tuple[str, str]:
     if query:
         request_target += "?" + quote(query, safe="/?@!$&'()*+,;=:-._~%")
     host_header = f"[{hostname}]" if ":" in hostname else hostname
-    context = ssl.create_default_context()
+    context = create_https_context()
     last_error: Exception | None = None
     for address in public_ips:
         raw_socket: socket.socket | None = None
