@@ -635,8 +635,9 @@ def api_evaluate():
         context_vars = body.get("context", {})
         result = eng.evaluate_rule(rule_id, context_vars)
         return jsonify(result)
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": str(exc)}), 400
+    except Exception:  # noqa: BLE001
+        app.logger.exception("Rule evaluation failed")
+        return jsonify({"error": "Unable to evaluate rule."}), 400
     finally:
         eng.store.close()
 
