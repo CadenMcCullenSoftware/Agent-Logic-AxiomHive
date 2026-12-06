@@ -119,6 +119,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(self.engine.evaluate_rule(rule_id, approved)["status"], "passed")
         self.assertEqual(self.engine.evaluate_rule(rule_id, unapproved)["status"], "failed")
 
+    def test_evaluation_errors_do_not_return_implementation_details(self):
+        rule_id = "node-rule-approval-required-v2"
+        self.store.conn.execute(
+            "UPDATE rules SET logic_payload=? WHERE id=?",
+            (json.dumps({"unsupported": []}), rule_id),
+        )
+        self.store.conn.commit()
+
+        result = self.engine.evaluate_rule(rule_id, {})
+
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["error"], "unable to evaluate rule")
+        self.assertNotIn("unsupported", result["error"])
+
     def test_status_filter_parses_serialized_epistemic_state(self):
         state = self.store.conn.execute(
             "SELECT epistemic_state FROM nodes WHERE id=?",
