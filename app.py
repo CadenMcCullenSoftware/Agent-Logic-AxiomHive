@@ -634,7 +634,19 @@ def api_evaluate():
         rule_id = body.get("rule_id", "")
         context_vars = body.get("context", {})
         result = eng.evaluate_rule(rule_id, context_vars)
-        return jsonify(result)
+        if not isinstance(result, dict):
+            return jsonify({"error": "unable to evaluate rule"}), 400
+        if result.get("status") == "error":
+            return jsonify({"error": "unable to evaluate rule"}), 400
+        safe_fields = (
+            "rule_id",
+            "rule_title",
+            "status",
+            "result",
+            "epistemic_state",
+            "validity_scope",
+        )
+        return jsonify({key: result[key] for key in safe_fields if key in result})
     except Exception:  # noqa: BLE001
         app.logger.exception("Unhandled error while evaluating rule")
         return jsonify({"error": "unable to evaluate rule"}), 400

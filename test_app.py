@@ -193,6 +193,26 @@ class FlaskUITests(unittest.TestCase):
         self.assertEqual(data["error"], "unable to evaluate rule")
         self.assertNotIn("secret implementation detail", response.get_data(as_text=True))
 
+    def test_api_evaluate_does_not_expose_engine_error_details(self):
+        engine = MagicMock()
+        engine.evaluate_rule.return_value = {
+            "status": "error",
+            "error": "secret implementation detail",
+        }
+        engine.store.close = MagicMock()
+
+        with patch("app.new_engine", return_value=engine):
+            response = self.client.post(
+                "/api/evaluate",
+                data=json.dumps({"rule_id": "test-rule", "context": {}}),
+                content_type="application/json",
+            )
+
+        self.assertEqual(response.status_code, 400)
+        data = response.get_json()
+        self.assertEqual(data["error"], "unable to evaluate rule")
+        self.assertNotIn("secret implementation detail", response.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

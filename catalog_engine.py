@@ -601,7 +601,7 @@ class ReasoningEngine:
                 "rule_id": rule_id,
                 "rule_title": rule["title"],
                 "status": "error",
-                "error": str(exc),
+                "error": "unable to evaluate rule",
                 "epistemic_state": rule["epistemic_state"],
             }
         return {
