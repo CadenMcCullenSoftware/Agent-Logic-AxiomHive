@@ -1,17 +1,33 @@
 import json
+import ssl
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from workspace import (
     WorkspaceError,
     WorkspaceStore,
+    retrieve_https_source,
     validate_https_source_url,
     validate_workflow_definition,
 )
 
 
 class SourceUrlValidationTests(unittest.TestCase):
+    def test_https_context_requires_tls_1_2_or_newer(self):
+        context = ssl.create_default_context()
+        with (
+            mock.patch("workspace.socket.getaddrinfo", return_value=[
+                (None, None, None, None, ("93.184.216.34", 443)),
+            ]),
+            mock.patch("workspace.ssl.create_default_context", return_value=context),
+            mock.patch("workspace.socket.create_connection", side_effect=OSError("stop")),
+        ):
+            with self.assertRaises(WorkspaceError):
+                retrieve_https_source("https://example.org/")
+        self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+
     def test_accepts_standard_https_url(self):
         host, path, port, query = validate_https_source_url("https://example.org/docs?q=1")
         self.assertEqual((host, path, port, query), ("example.org", "/docs", 443, "q=1"))
